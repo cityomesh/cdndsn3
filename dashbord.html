@@ -32,7 +32,7 @@ function initServerToServerDropdown() {
   };
   
 function testPing(targetIp) {
-  fetch(`http://192.168.12.65/sifycdn/backend/ping_server_to_server.php?to=${encodeURIComponent(targetIp)}`)
+  fetch(`http://192.168.12.62/cdndsn3/backend/ping_server_to_server.php?to=${encodeURIComponent(targetIp)}`)
     .then(res => res.json())
     .then(data => {
       if (data.status === "ok") {
@@ -73,7 +73,7 @@ function pingBetweenServers() {
     const backendUrl =
         window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
             ? `/backend/ping_server_to_server.php?from=${getServerIp(serverA.server)}&to=${getServerIp(serverB.server)}`
-            : `http://192.168.12.65/sifycdn/backend/ping_server_to_server.php?from=${encodeURIComponent(getServerIp(serverA.server))}&to=${encodeURIComponent(getServerIp(serverB.server))}`;
+            : `http://192.168.12.62/cdndsn3/backend/ping_server_to_server.php?from=${encodeURIComponent(getServerIp(serverA.server))}&to=${encodeURIComponent(getServerIp(serverB.server))}`;
 
     fetch(backendUrl)
         .then(res => res.json())
@@ -171,32 +171,16 @@ function I(i){return document.getElementById(i);}
 
 var SPEEDTEST_SERVERS = [
   {
-    name: "SIFY CDN",
-    server: "//192.168.12.65/",   // correct format
+    name: "CDNDSN3",
+    server: "//192.168.12.62/",   // correct format
     dlURL: "backend/garbage.php",
     ulURL: "backend/empty.php",
     pingURL: "backend/empty.php",
     getIpURL: "backend/getIP.php"
   },
     {
-    name: "SPIDERLINK JAIPUR",
-    server: "//192.168.24.5/",
-    dlURL: "backend/garbage.php",
-    ulURL: "backend/empty.php",
-    pingURL: "backend/empty.php",
-    getIpURL: "backend/getIP.php"
-  },
-    {
-    name: "SHARPLINK INDORE CDN",
-    server: "//192.168.25.5/",
-    dlURL: "backend/garbage.php",
-    ulURL: "backend/empty.php",
-    pingURL: "backend/empty.php",
-    getIpURL: "backend/getIP.php"
-  },
-  {
-    name: "SPIDERLINK_NOIDA",
-    server: "//192.168.5.101/",
+    name: "DVOIS",
+    server: "//10.192.10.101/",
     dlURL: "backend/garbage.php",
     ulURL: "backend/empty.php",
     pingURL: "backend/empty.php",
@@ -206,9 +190,8 @@ var SPEEDTEST_SERVERS = [
 
 
 const CLIENTS = [
-  { name: "REGIONAL_CDN JOLLY_BROADBAND_LUCKNOW", ip: "192.168.24.5" },
-  { name: "SHARPLINK INDORE CDN", ip: "192.168.25.5" },
-  { name: "SPIDERLINK_NOIDA", ip: "192.168.5.101" },
+  { name: "CDNDSN3", ip: "192.168.12.62" },
+  { name: "DVOIS", ip: "10.192.10.101" },
 ];
 // ✅ Add ping() function here
 async function testPing(server) {
@@ -336,7 +319,7 @@ function checkClientPings() {
   resultsDiv.innerHTML = ""; // reset previous results
 
   CLIENTS.forEach(client => {
-    fetch(`http://192.168.12.65/sifycdn/backend/ping_clients.php?target=${encodeURIComponent(client.ip)}`)
+    fetch(`http://192.168.12.62/cdndsn3/backend/ping_clients.php?target=${encodeURIComponent(client.ip)}`)
       .then(res => res.json())
       .then(data => {
         console.log(`✅ ${client.name} (${client.ip}) Ping Results:`, data);
@@ -387,7 +370,7 @@ function onServerChange() {
   const serverIp = getServerIp(selectedServer.server); // direct IP
 
   // Always hit Main CDN to check latency
-  const pingURL = `http://192.168.12.65/sifycdn/backend/ping_server.php?target=${encodeURIComponent(serverIp)}&t=${Math.random()}`;
+  const pingURL = `http://192.168.12.62/cdndsn3/backend/ping_server.php?target=${encodeURIComponent(serverIp)}&t=${Math.random()}`;
 
   fetch(pingURL, { method: "GET", cache: "no-cache" })
     .then(res => res.json())
@@ -582,7 +565,7 @@ function startStop() {
 
         // ✅ Save results to Main CDN server
         fetch(
-          "http://192.168.12.65/sifycdn/backend/save_results.php",
+          "http://192.168.12.62/cdndsn3/backend/save_results.php",
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -600,7 +583,7 @@ function startStop() {
         // 🔥 EXTRA: Server-to-Server check
         try {
           const res = await fetch(
-            "http://192.168.12.65/sifycdn/backend/ping_server_to_server.php?to=" +
+            "http://192.168.12.62/cdndsn3/backend/ping_server_to_server.php?to=" +
               ip
           );
           const data = await res.json();
@@ -622,7 +605,7 @@ function startStop() {
 
           // ✅ Re-save with server-to-server results
           fetch(
-            "http://192.168.12.65/sifycdn/backend/save_results.php",
+            "http://192.168.12.62/cdndsn3/backend/save_results.php",
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -1073,29 +1056,6 @@ body {
         <div id="pingResult" style="color: rgb(207, 182, 182); margin-top: 5px; text-align:center;"></div> 
         <div id="errorMessage" style="margin-top:15px; font-weight:bold; color:red; display:none; text-align:center;"></div>
       </div>
-
-
-      <!-- <h3 style="font-size:22px; font-weight:bold; color:rgb(243, 238, 238); margin-bottom:15px;">
-        Server ↔ Server Ping
-      </h3>
-
-		<div id="serverToServerArea" style="margin-top:30px;">
-      <label for="serverA" style="font-size:15px; font-weight:bold; color:rgb(245, 231, 231);">From:</label>
-      <select id="serverA" style="font-size:15px; padding:5px; margin-left:5px;"></select>
-
-      <label for="serverB" style="font-size:15px; font-weight:bold; color:rgb(220, 207, 207); margin-left:20px;">To:</label>
-      <select id="serverB" style="font-size:15px; padding:5px; margin-left:5px;"></select>
-
-			 <button 
-        onclick="pingBetweenServers()" 
-        style="margin-left:20px; font-size:18px; padding:8px 15px; background:#ee4624; color:white; border:none; border-radius:6px; cursor:pointer;">
-        Start
-      </button>
-
-      <p id="serverToServerMsg" style="margin-top:15px; font-size:18px; font-weight:bold; color:black;"></p>
-    </div> -->
-
-
 
     <h3 style="font-size:22px; font-weight:bold; color:rgb(243, 238, 238); margin-bottom:15px;">
       Server ↔ Server Ping
